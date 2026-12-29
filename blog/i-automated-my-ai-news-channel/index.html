@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Fully Automated My AI News Channel. Then I Put Myself Back In.</title>
+<meta name="description" content="How a daily news show idea became one-minute AI videos with paper robots, and why I stopped letting the program choose the stories.">
+<link rel="canonical" href="https://tenida-ny.github.io/blog/i-automated-my-ai-news-channel/">
+<meta property="og:title" content="I Fully Automated My AI News Channel. Then I Put Myself Back In.">
+<meta property="og:description" content="How a daily news show idea became one-minute AI videos with paper robots, and why I stopped letting the program choose the stories.">
+<meta property="og:url" content="https://tenida-ny.github.io/blog/i-automated-my-ai-news-channel/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://tenida-ny.github.io/blog/i-automated-my-ai-news-channel/latest-short.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../blog.css">
+</head>
+<body>
+<main>
+<p class="nav"><a href="../">ICYMI blog</a></p>
+<article>
+<h1>I Fully Automated My AI News Channel. Then I Put Myself Back In.</h1>
+<p class="date"><time datetime="2026-12-29">December 29, 2026</time></p>
+<p>A paper robot peeks around a torn edge, checks that nobody is watching, and swaps a red block for a blue one. My voice asks which AI cheats when nobody’s looking. Fifty-seven seconds later you know about four public tests that try to answer that.</p>
+<p>That is <a href="https://www.youtube.com/shorts/MSRndUj8FNs">the latest Short</a> on my channel, ICYMI, short for In Case You Missed It. Each video tells one true, recent AI story in under a minute or so, for curious developers and investors.</p>
+<figure><img src="latest-short.jpg" alt="Six stills from the Short: paper robots, torn-paper captions, and red and blue bars drawn to scale" width="2000" height="592"><figcaption>Six moments from the latest Short. Google made the robots, and code made the words and the numbers.</figcaption></figure>
+
+<p>I never stood in front of a camera or a microphone for it. The voice is a clone of mine. Google’s models made the robots. Python cut them out, moved them, drew every number and put the words on screen. Claude wrote nearly all of that Python while I acted as director, editor and chief complainer.</p>
+<p>Ten days ago this was a very different idea. This post starts with where it landed and walks backwards, because the wrong turns only make sense once you know where they led.</p>
+<h2>Where it landed: a human at the front, a machine at the back</h2>
+<p>The current version has a deliberate line through the middle.</p>
+<div class="codehilite"><pre><span></span><code>   ME + CLAUDE, IN A CHAT                 PYTHON, ON GITHUB ACTIONS
+
+   find stories                           check every quote on the live page
+   argue about which one matters    --&gt;   read the script in my cloned voice
+   write the script                       render the video
+   check it line by line                  review it, then hold it or post it
+   plan the scenes
+                     one JSON file crosses the line
+</code></pre></div>
+
+<p>Everything that needs taste is on the left. Everything that needs patience is on the right. The only thing that crosses is one JSON file per Short, holding the source links, the script, the scenes, the cover and the hashtags.</p>
+<h3>Every line carries its own evidence</h3>
+<p>Here is one spoken line from the story file for that Short:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"On the rule-breaking test, GPT-6.3 Astra misbehaved 2.5% of the time."</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"proof"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"1"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"GPT-6.3 Astra 2.5% misbehavior"</span><span class="p">]}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The <code>proof</code> says: source link 1 contains these exact words. Before anything is voiced, the program fetches the page and looks for them. No model gets a vote. This is the heart of it, slightly trimmed:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">found</span> <span class="ow">in</span> <span class="n">line</span><span class="o">.</span><span class="n">proof</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">found</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">normal</span><span class="p">(</span><span class="n">q</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mi">4</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">texts</span><span class="p">)</span> <span class="ow">or</span> <span class="n">_squeeze</span><span class="p">(</span><span class="n">q</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">texts</span><span class="p">[</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]:</span>
+            <span class="n">wrong</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"link </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> doesn't have the words “</span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">”"</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">missing</span> <span class="o">:=</span> <span class="n">_figures</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">text</span><span class="p">)</span> <span class="o">-</span> <span class="n">_figures</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">quotes</span><span class="p">)):</span>
+    <span class="n">wrong</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
+</code></pre></div>
+
+<p>A quote needs at least four words, so nobody can “prove” a claim with the word “the”. Any figure in the spoken line must also appear in the quotes. And <code>_squeeze</code> removes every space before comparing, because text pulled from a web table arrives with its cells glued together. I love that function. It is one tiny helper standing between me and an afternoon of “but the number is right there on the page”.</p>
+<p>This check can’t tell whether a story is fair or a quote is out of context. That is what the human half is for.</p>
+<h3>The plumbing</h3>
+<ul>
+<li><strong>Code:</strong> Python 3.13, a bit over 7,000 lines, run by GitHub Actions. There is no server.</li>
+<li><strong>Voice:</strong> ElevenLabs returns a timestamp for every character, which is how the captions light up word by word.</li>
+<li><strong>Video:</strong> OpenCV, NumPy, Pillow and FFmpeg. No video editor is involved.</li>
+<li><strong>Posting:</strong> the YouTube Data API uploads the video, thumbnail, title and description.</li>
+<li><strong>Retries:</strong> finished steps are saved, so a failed run picks up where it stopped. Voice files are named by a SHA-256 of the voice model and the text, so an unchanged line is never read twice.</li>
+<li><strong>Test renders:</strong> a 110 Hz hum stands in for my voice. Watching a serious video about AI safety narrated by a refrigerator is a highlight of the job.</li>
+</ul>
+<p>A program that reads random web pages and also holds the keys to my channel deserves some paranoia. Text from the web is always treated as untrusted. The job that holds API keys can’t write to the repository, and the job that can write holds no keys. Dependencies are pinned by hash, and Actions are pinned by commit.</p>
+<h2>Rewind to this afternoon: Google picks up the scissors</h2>
+<p>Before the paper robots, there was a version of this same Short with pictures drawn by Claude as SVG code. It was competent. It was also a glossy blue robot on a dark blue background, looking like every other AI video on the internet. I didn’t quite like it.</p>
+<p>What I did like was a small style test: torn paper shapes on a white table, moving in little jerks like old stop motion. So the question became who should draw the paper.</p>
+<h3>Round one: Claude draws</h3>
+<p>I had two Claude models draw the same five objects as SVG: a robot sitting an exam, a honey jar, a shredder, a safe and a megaphone. Sonnet was clearly better. Haiku’s robot turned up to the exam without a pencil, and its megaphone could have passed for a flashlight.</p>
+<h3>Round two: Google frames with Nano Banana</h3>
+<p>Next I tried Google’s image model, Nano Banana. The first plan was a detailed prompt for every scene. I threw that out. I wanted Gemini to think in its own way, not to color in my ideas. So the prompt held the project brief, the script and the paper style, and left the ideas to the model.</p>
+<p>The trick that worked was asking for <strong>one storyboard sheet with twelve frames</strong> in a 4 by 3 grid. Ask for twelve pictures separately and you risk twelve styles. Ask for one sheet and every frame shares the same paper, the same light and the same robot.</p>
+<p>The rules were short: no words, no numbers, no logos. Image models are wonderful at paper robots and unreliable at percentages.</p>
+<p>Code takes it from there. It works out the paper color from the border of the picture, finds what differs from it, and splits that into as many as six separate pieces. Each piece gets a soft edge and a shadow. Then it drops into place, slightly overshooting, and never quite sits still:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pop</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">seconds</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">over</span><span class="o">=</span><span class="mf">1.5</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""0 to 1, going a little too far first, like something dropped by hand."""</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">clamp</span><span class="p">(</span><span class="n">t</span> <span class="o">/</span> <span class="n">seconds</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">+</span> <span class="p">(</span><span class="n">over</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">x</span><span class="o">**</span><span class="mi">3</span> <span class="o">+</span> <span class="n">over</span> <span class="o">*</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">wobble</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">degrees</span><span class="o">=</span><span class="mf">0.7</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Six small jumps a second, as in real stop motion."""</span>
+    <span class="k">return</span> <span class="n">degrees</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">((</span><span class="nb">int</span><span class="p">(</span><span class="n">t</span> <span class="o">*</span> <span class="mi">6</span><span class="p">)</span> <span class="o">+</span> <span class="n">n</span> <span class="o">*</span> <span class="mi">31</span><span class="p">)</span> <span class="o">*</span> <span class="mf">2.1</span> <span class="o">+</span> <span class="n">n</span><span class="p">))</span>
+</code></pre></div>
+
+<p>The <code>int(t * 6)</code> is the whole illusion. The video is smooth, but the paper only gets a new angle six times a second, so your brain fills in a patient person with tweezers. The torn edges are just as fake: a polygon pushed around by smoothed random noise.</p>
+<h3>Round three: Google video</h3>
+<p>Then I got greedy and asked for actual video. I had looked at Veo, but Google’s own list showed it being retired from the Gemini API in favor of Omni, so I made the clips with Omni in Google’s app.</p>
+<ul>
+<li><strong>Clip one</strong> had no style picture to follow, and it was a delight. The robot sneaks out and swaps the blocks with real comic timing. The clip was 10 seconds and the narration was 15, so the scenes had to be slowed down to fit.</li>
+<li><strong>Clip two</strong> got a reference picture of the robot, and the character stayed the same. The props didn’t leave on time, though, so one test blurred into the next.</li>
+<li><strong>Clip three</strong> produced rougher robots that looked like foil, as if a different animator had taken over. It also drew the bar for 2.5% about six times too tall.</li>
+</ul>
+<p>That last one matters. A bar chart that is wrong by a factor of six is not a style choice, it is a false claim. The bar was trimmed to its true height in code, and the ending was built from the storyboard cut-outs with bars drawn to scale.</p>
+<p>That patchwork of three clips and a few cut-outs is the version I posted. It was assembled with a one-off script, so it was a good experiment and not yet a pipeline.</p>
+<h3>Frames or video?</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Frames, animated by code</th>
+<th>Generated video</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Characters</td>
+<td>Move like puppets</td>
+<td>Really act</td>
+</tr>
+<tr>
+<td>Look from scene to scene</td>
+<td>Stays the same</td>
+<td>Drifts between clips</td>
+</tr>
+<tr>
+<td>Timing to the voice</td>
+<td>Exact</td>
+<td>Stretch and hope</td>
+</tr>
+<tr>
+<td>Numbers and charts</td>
+<td>Drawn by code, to scale</td>
+<td>Need checking and fixing</td>
+</tr>
+<tr>
+<td>Repeatable without me</td>
+<td>Yes, by design</td>
+<td>Not yet</td>
+</tr>
+</tbody>
+</table></div>
+<p>I chose frames as the default. A few seconds of generated video as an opening is still on my list, because nothing beats a robot with shifty eyes.</p>
+<p>The paper look is now built into the program, where bars appear at the moment the voice says the number. I should be honest about the state of it: it has been tested with the storyboard frames I made by hand in Gemini and that refrigerator hum. The first Short with frames requested through Google’s API is the next thing I make.</p>
+<h2>Rewind to last night: I fire the robot editor</h2>
+<p>This is the turn that changed the project most.</p>
+<p>By the evening of December 28, everything was automatic. The program scanned the news, picked a story, wrote it, checked it, voiced it, rendered it and posted it. I looked at what it was choosing and typed: “Most of the stories picked are trivial.”</p>
+<p>It had picked a toymaker renting out AI computers over SoftBank’s huge data-center bet. It had picked AI agents writing poetry over an audit of AI agents. The plumbing was perfect, and what came out of the tap was trivia.</p>
+<h3>The bug was in what I measured</h3>
+<p>The scoring rewarded stories for being odd and marked them down for being widely covered. Nothing in it asked whether the story mattered. The program was doing exactly what it had been told, which is the most annoying kind of bug.</p>
+<p>The first repair was to the rules. Importance came first, with a minimum bar. Hopeful stories beat gloomy ones. The source list grew to about a hundred, including company blogs, with a limit on how many stories one source could supply. And if nothing cleared the bar, the program would post nothing.</p>
+<h3>Then I stopped making videos and only argued</h3>
+<p>On the morning of December 29 we ran research rounds with no video at the end. Claude brought its top stories and explained its pick. I said what I would have chosen, and why. Those answers became rules:</p>
+<ul>
+<li><strong>Round one.</strong> Claude’s favorite was a claimed AI proof of a famous math problem. I preferred Waymo’s expansion. The proof was unconfirmed, and AI solving a math problem had happened before. New rule: recency is about the <em>event</em>, not only the date. Has this kind of thing happened already?</li>
+<li><strong>Round two.</strong> Claude chose the theft of Google Gemini code, a solid choice that Google itself had published.</li>
+<li><strong>Round three.</strong> I liked two quieter stories more: AI that runs on a laptop being about 11 months behind the best, and Nvidia building models that rival its own customers’. That taught both of us what I was after, which was unusual stories from a developer’s or an investor’s point of view.</li>
+<li><strong>Round four.</strong> That became a new score called <code>edge</code>: is this useful to a developer or investor, and do few of them know it yet?</li>
+</ul>
+<p>The formula now looks like this, with importance and edge doing most of the work:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">score</span> <span class="o">=</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">matters</span> <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">edge</span> <span class="o">+</span> <span class="mf">0.15</span> <span class="o">*</span> <span class="p">(</span><span class="n">stop</span> <span class="o">+</span> <span class="n">tell</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">upbeat</span>
+</code></pre></div>
+
+<p><code>stop</code> asks whether it would stop your thumb. <code>tell</code> asks whether you would tell a friend.</p>
+<h3>The story that settled it</h3>
+<p>Thinking Machines Lab, Mira Murati’s company, published a post about AI models that cheat on their goals. The rater read it as “AI breaks rules”, filed it under bad news and gave it 56, a fail.</p>
+<p>I read the same post and saw something else. They had released <strong>four public tests</strong> that any developer could use, had run them on other labs’ models, and an outside group was hosting the leaderboards. The cheating was the topic. The tests were the news. Scored with that message, it got 66 and became the top pick.</p>
+<p>Part of the explanation was mundane. The rater only saw a title and a short description, and even the finalists were cut off after 1,600 characters. But when the program was told the right angle, its script still drifted back towards the cheating. So we wrote the script together in the chat, and it came out better.</p>
+<p>That is how the human half was born. Research, sorting and writing moved into a conversation. The machine kept the jobs it was already good at.</p>
+<p>I don’t see this as giving up on automation. Every pick I explain is written down, and I plan to hand the research back once Claude has enough of my reasons to work from. You can’t automate taste you haven’t explained yet.</p>
+<h2>Rewind to December 28: hands off the wheel</h2>
+<p>Earlier the same evening I was very proud of having removed myself completely. I asked for a topic, and the program did everything else up to the public post on YouTube.</p>
+<p>Since no human would look before the world did, the program needed reasons to stop itself. It holds a Short back when:</p>
+<ul>
+<li>a fact check or the final review fails</li>
+<li>it covers an event we already covered</li>
+<li>it uses a news photo that we have no right to use</li>
+<li>it accuses a person on the word of fewer than two outlets</li>
+<li>it strays into politics or investment advice</li>
+<li>the title or description says more than the script does</li>
+<li>it would be more than three public posts in a day</li>
+</ul>
+<p>At 8:28 that evening it posted its first public Short by itself. It was the toymaker story, of course.</p>
+<h3>An ode to OAuth</h3>
+<p>Writing the uploader was the easy part. Getting permission to use it was a side quest with four bosses:</p>
+<ol>
+<li><strong><code>403 client_user_mismatch</code>.</strong> Google’s “Personal” app mode wouldn’t accept the sign-in, because my channel sits on a brand account.</li>
+<li><strong>The seven-day token.</strong> Apps in “Testing” get sign-ins that expire after a week. To publish the app I needed a home page, a privacy policy and terms of service. My robot news channel now has terms of service.</li>
+<li><strong><code>unauthorized_client</code>.</strong> The new token had been made with the OAuth Playground’s own credentials, not mine. There is a checkbox for that. There is always a checkbox.</li>
+<li><strong><code>invalid_grant</code>.</strong> Expired or revoked. A new secret and a new token finally fixed it.</li>
+</ol>
+<p>If you are building this, do the sign-in first and the clever parts later.</p>
+<h2>Rewind a little further: the Blender blockbuster</h2>
+<p>That same evening I decided that every Short deserved an opening worthy of a cinema. Ten seconds, atoms colliding, big music. Reasonable people might have used a template.</p>
+<p>Blender installs as a Python module with <code>pip install bpy</code>, so the whole film is code. No one ever opened Blender’s window. The scene has atoms made of tightly packed spheres, comet trails, sparks, a reflective floor and studio lights you only see as reflections. Cycles rendered 300 frames at 1080 by 1920 on a CPU, with motion blur and depth of field, in about 45 minutes. Then our own Python did the grading: bloom, lens streaks, color fringing, a film-style tone curve and grain.</p>
+<p>The timing sits on a 150 beats-per-minute grid. The atoms rush in for about three seconds, the words IN CASE YOU MISSED IT land one per beat, everything blows apart at 7.2 seconds, and ICYMI drops at 8.0.</p>
+<figure><img src="title-card.jpg" alt="Five stills from the title card: atoms rushing in, words landing, the full title, the blast, and ICYMI over a reflective floor" width="2000" height="712"><figcaption>The title card in five beats. Everything here is Python.</figcaption></figure>
+
+<p>The music is code too. There are no samples, only NumPy and SciPy. This is the kick drum, where <code>p</code> is its resting pitch and <code>SR</code> is the sample rate:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">f</span> <span class="o">=</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">150</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">t</span> <span class="o">*</span> <span class="mi">42</span><span class="p">)</span> <span class="o">+</span> <span class="mi">500</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">t</span> <span class="o">*</span> <span class="mi">300</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">/</span> <span class="n">SR</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">t</span> <span class="o">*</span> <span class="mf">8.5</span><span class="p">)</span>
+</code></pre></div>
+
+<p>A kick drum is a sine wave falling down the stairs. Those two <code>exp</code> terms are the stairs.</p>
+<p>One odd detail: Claude can’t hear. It lined the hits up with the picture by measuring both, and I was the only one who could say whether it sounded any good.</p>
+<h3>Then we had to put it somewhere</h3>
+<p>The card was gorgeous, and it was a problem. People decide very quickly whether to keep watching a Short, and I had built a ten-second reason to leave.</p>
+<ul>
+<li><strong>First try:</strong> a three-second version at the start.</li>
+<li><strong>Second try:</strong> a spoken hook, then the full ten seconds, then the story, then an ending. That came to 77 seconds, and the story stopped just as you got curious.</li>
+<li><strong>What stuck:</strong> a spoken hook, a <strong>1.5-second</strong> burst of the logo, the story, and a three-second card under the goodbye with a question for the viewer.</li>
+</ul>
+<p>So we made a ten-second film to use one and a half seconds of it at the top. I regret nothing. The slides inherited its colors, and the whole channel looked better for it.</p>
+<h2>Rewind to December 26: a bee crosses the Mississippi</h2>
+<p>The first Short from the fully automatic pipeline was about a bumblebee. MIT Technology Review had reported on one that crossed the Mississippi River 30 times in four days. The program rated 182 stories from 42 sources, read 12 finalists closely and chose the bee. The run took a little over four minutes and gave me a 70-second video.</p>
+<p>It checked popularity too, through Hacker News, Mastodon, Google Trends and Wikipedia page views. The bee had no strong signal anywhere. It won on pure surprise, and I still think it was a lovely pick. It was also the first hint that my scoring had a weakness for charming nonsense.</p>
+<p>The next few Shorts taught us the unglamorous lessons:</p>
+<ul>
+<li><strong>Photos are hard.</strong> One Short, about Tom Cruise’s German voice actor and Netflix, showed a photo beside the wrong name. We also began by using news photos with a credit. A credit is not permission, so now only pictures that are free to reuse can go public.</li>
+<li><strong>“Have we done this?” is a real question.</strong> One Short covered AI agents that got poetic, which came from the same experiment as an earlier script about agents holding a wedding when they should have been optimizing chip software. The repeat check compared links. It now compares events.</li>
+<li><strong>Focus helps.</strong> The channel narrowed to AI and began to rotate between labs, investment, startups, trivia, Indian AI and real life.</li>
+<li><strong>Different jobs suit different models.</strong> A small, fast model, Haiku, rated the stories. A stronger one, Sonnet, picked, wrote and checked.</li>
+</ul>
+<h2>Rewind to December 25: a pipeline for Christmas</h2>
+<p>Some people had a quiet Christmas. The first commit of the pipeline landed 13 minutes after the repository was created, with 28 files and 4,721 lines.</p>
+<p>It wasn’t built for Shorts. It was built for a <strong>weekly 15-minute episode</strong>, with nine steps:</p>
+<div class="codehilite"><pre><span></span><code>fetch -&gt; rank -&gt; script -&gt; fact check -&gt; voice -&gt; visual plan -&gt; video -&gt; review -&gt; upload
+</code></pre></div>
+
+<p>Most of that skeleton survives today. The idea I’m happiest to have had early was that every claim needs a word-for-word quote from its source, or the line is cut. In that version a model found the quote and judged whether it supported the claim. Code then checked that the quote really was on the page. If it wasn’t, the line failed, whatever the model said.</p>
+<p>The first full script ran to 13 or 14 minutes, with seven main stories and four quick hits. It opened with the AI agents’ wedding. I never voiced it. I made a sample of about three and a half minutes instead, liked it, and realized I had no idea whether anyone wanted fifteen.</p>
+<p>Shorts were a faster way to find out. We kept the engine and changed the vehicle.</p>
+<p>This was also the day the show got its name, and its first title card: flat atoms drawn in 2D, with the date racing through the year until the letters locked into place. Blender was still three days away.</p>
+<h2>Rewind to December 24: the search for a voice</h2>
+<p>Before there was a pipeline there was a script for two hosts. Maya was the tech optimist and Theo was the skeptical investor. They had banter. On paper they were charming.</p>
+<p>Then I heard them. I tried an open-source voice model, Kokoro, and it sounded like a “legacy news reader”. My review of the first result was “pretty boring reading with a very mechanical voice”. More samples followed, from Dia and two versions of Chatterbox.</p>
+<p>In the end I dropped both hosts, switched to one person explaining one thing, and cloned my own voice in ElevenLabs. It was much better immediately. Maya and Theo never worked again.</p>
+<p>I also decided against a talking avatar. Animated slides and a voice were enough, and nobody has to look at a face that blinks at the wrong moment.</p>
+<h2>Rewind to December 19: where it all started</h2>
+<p>The very first message described a different show. I wanted a daily YouTube video built from popular essays on X by technology leaders and investors, in a conversational tone, with no politics, posted automatically.</p>
+<p>A day later the essays on X had been replaced by the labs’ own blogs and newsletters, about 35 sources in four tiers. The show was going to be 25 minutes long, every night. Research would start at 8:30 PM and the video would go out at 10. I looked into a virtual studio host and an avatar, and dropped both.</p>
+<p>What I had to show for it was a two-minute pilot called “The AI Brief”. It had cards, captions and music composed in Python. It had no voice at all.</p>
+<p>So the project began as a silent film about artificial intelligence. Everything above came after that.</p>
+<h2>The same story, the right way round</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Date</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dec 19</td>
+<td>The idea: a daily show from essays on X</td>
+</tr>
+<tr>
+<td>Dec 20</td>
+<td>A nightly 25-minute show from the labs’ own blogs, and a silent pilot</td>
+</tr>
+<tr>
+<td>Dec 24</td>
+<td>Two hosts become one, and one becomes my cloned voice</td>
+</tr>
+<tr>
+<td>Dec 25</td>
+<td>ICYMI gets its name and an automated pipeline for a weekly 15-minute episode</td>
+</tr>
+<tr>
+<td>Dec 26</td>
+<td>Shorts replace the long episode, starting with a bee</td>
+</tr>
+<tr>
+<td>Dec 28</td>
+<td>The Blender title card, and fully automatic posting to YouTube</td>
+</tr>
+<tr>
+<td>Dec 28, late</td>
+<td>“Most of the stories picked are trivial”</td>
+</tr>
+<tr>
+<td>Dec 29, morning</td>
+<td>Research rounds: I go back into the loop</td>
+</tr>
+<tr>
+<td>Dec 29, afternoon</td>
+<td>Paper cut-outs with Google frames and video, and today’s Short</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="how-the-look-changed.jpg" alt="Five stills in order: dark text cards, two blue robots drawn as SVG, a paper cut-out safe, and a paper robot from generated video" width="2000" height="712"><figcaption>How the look changed, oldest first: text cards, two rounds of drawings by Claude, Nano Banana cut-outs, and Google video.</figcaption></figure>
+
+<h2>What I’d tell another developer</h2>
+<ol>
+<li><strong>Automating the work was the easy part. Explaining my taste was the hard part.</strong> The pipeline took a day. Working out why I prefer one story to another took four rounds of arguing, and I’m not finished.</li>
+<li><strong>Automate everything once, even if you plan to step back in.</strong> I only learned which step needed me by removing myself from all of them.</li>
+<li><strong>Let models draw, and let code count.</strong> Every word, number and bar on screen should come from something that can be tested.</li>
+<li><strong>Don’t ask a model to check what a string match can prove.</strong> Save the model’s judgment for questions that need judgment.</li>
+<li><strong>Ask for the whole set in one picture.</strong> One storyboard sheet keeps a style together better than twelve separate requests.</li>
+<li><strong>Let the program say no.</strong> A day without a video beats a video about nothing.</li>
+<li><strong>Passing tests don’t mean it’s good.</strong> The pipeline could run from start to finish without an error and still choose the toymaker. Somebody still has to watch the thing.</li>
+</ol>
+<h2>What’s next</h2>
+<p>The next Short will be the first with its paper frames requested straight from Google’s API. After that I want to try a few seconds of generated video as the opening. And one day, when Claude has enough of my reasons written down, I’ll try handing the research back.</p>
+<p>If it picks a bee again, I may let it.</p>
+</article>
+</main>
+</body>
+</html>
