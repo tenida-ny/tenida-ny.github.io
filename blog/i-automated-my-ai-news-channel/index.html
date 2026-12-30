@@ -70,6 +70,63 @@
 <li><strong>Test renders:</strong> a 110 Hz hum stands in for my voice. Watching a serious video about AI safety narrated by a refrigerator is a highlight of the job.</li>
 </ul>
 <p>A program that reads random web pages and also holds the keys to my channel deserves some paranoia. Text from the web is always treated as untrusted. The job that holds API keys can’t write to the repository, and the job that can write holds no keys. Dependencies are pinned by hash, and Actions are pinned by commit.</p>
+<h2>Update, December 30: Blender gets the whole movie</h2>
+<p>I thought I was done experimenting with looks. Then, for one last bit of fun, I asked a silly question: what if Blender got the same prompt I had given Google’s video model?</p>
+<p>Blender can’t read a prompt, of course. So Claude read it instead, and turned it into code. The full “Which AI cheats?” Short came back as 15 animated scenes, with the same voice and the same captions.</p>
+<p>The opening is my favorite. A giant eye watches three robots take a test. The eye shuts, and the yellow robot reaches over and steals its neighbor’s answers.</p>
+<h3>A cast instead of a clip</h3>
+<p>This was a different use of Blender from the title card further down. The title card was one big cinematic shot. This was a small theater company.</p>
+<p>Claude built a paper kit first: robots with bendy arms, faces that can look sly or shocked, people in suits, and props. Every piece is a flat shape with a little thickness and a torn white edge behind it. The scenes then just tell the cast what to do.</p>
+<p>The video runs at 30 frames a second, but the paper only moves ten times a second, like real stop motion. On each step, every piece also lands a hair away from where it should be, as if someone had nudged it by hand:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">q</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">step</span> <span class="o">*</span> <span class="mi">97</span> <span class="o">+</span> <span class="n">i</span><span class="p">)</span>
+<span class="n">piece</span><span class="o">.</span><span class="n">rotation_euler</span><span class="o">.</span><span class="n">z</span> <span class="o">+=</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mf">.35</span><span class="p">,</span> <span class="mf">.35</span><span class="p">))</span>
+<span class="n">piece</span><span class="o">.</span><span class="n">location</span><span class="o">.</span><span class="n">x</span> <span class="o">+=</span> <span class="n">q</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mf">.012</span><span class="p">,</span> <span class="mf">.012</span><span class="p">)</span>
+<span class="n">piece</span><span class="o">.</span><span class="n">location</span><span class="o">.</span><span class="n">y</span> <span class="o">+=</span> <span class="n">q</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mf">.012</span><span class="p">,</span> <span class="mf">.012</span><span class="p">)</span>
+</code></pre></div>
+
+<p>We spent days teaching a computer to be precise, and then added four lines to make it slightly clumsy.</p>
+<p>Rendering took about half an hour for 531 frames on a four-core CPU. One trick kept it that short: Blender only draws the part of each frame where something is happening, and the empty paper around it is reused.</p>
+<h3>Blender against Google</h3>
+<figure><img src="blender-and-google.jpg" alt="Four matching moments from the same Short, made in Blender in the top row and with Google&#x27;s video in the bottom row" width="1200" height="1066"><figcaption>The same four moments. Blender on top, Google below.</figcaption></figure>
+
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Blender</th>
+<th>Google video</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Characters</td>
+<td>The same robots all the way through</td>
+<td>Changed style between clips</td>
+</tr>
+<tr>
+<td>Bars and numbers</td>
+<td>Exactly to scale</td>
+<td>One bar had to be corrected</td>
+</tr>
+<tr>
+<td>Look</td>
+<td>Cleaner and simpler, more like a cartoon</td>
+<td>Richer paper and more natural movement</td>
+</tr>
+<tr>
+<td>Changing one scene</td>
+<td>Edit the code and render it again</td>
+<td>Generate a new clip and hope</td>
+</tr>
+</tbody>
+</table></div>
+<p>Google’s best clip is still prettier. Blender’s version is the one that does what it’s told.</p>
+<h3>Then a new story</h3>
+<p>A remake proves very little, so the next test was a story Blender had never seen. I picked it from three options: Freebuff, an AI coding tool whose founder was left alone when his co-founder and his only employee quit, and who then made a comeback.</p>
+<p>It suited the paper cast perfectly, because people walking out of a door is something you can act. The kit carried over almost untouched. It gained raised lettering and a way to pin up a photo, and the rest of the work was 14 new scenes. From picking the story to <a href="https://www.youtube.com/shorts/ipnAfe-Myc4">a finished 51-second video</a> took about 45 minutes, and a good part of that was rendering.</p>
+<figure><img src="freebuff-in-blender.jpg" alt="Five Blender scenes: a colleague leaving through a door, a robot upstaged in a theater, two people carrying boxes, a robot shaking off bugs, and a rocket launch" width="2000" height="712"><figcaption>Five of the 14 new scenes. The yellow robot got the part again.</figcaption></figure>
+
+<p>It isn’t the default yet. The story and the script still went through me, and the scenes were written in a chat, not by the automated pipeline. But for the first time I have characters I can cast again.</p>
 <h2>Rewind to this afternoon: Google picks up the scissors</h2>
 <p>Before the paper robots, there was a version of this same Short with pictures drawn by Claude as SVG code. It was competent. It was also a glossy blue robot on a dark blue background, looking like every other AI video on the internet. I didn’t quite like it.</p>
 <p>What I did like was a small style test: torn paper shapes on a white table, moving in little jerks like old stop motion. So the question became who should draw the paper.</p>
